@@ -28,9 +28,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.johnoreilly.common.remote.Assignment
+import dev.johnoreilly.common.testtags.CommonTestTags
 
 
 @Composable
@@ -49,10 +51,13 @@ fun PersonDetailsScreen(person: Assignment, showBackButton: Boolean, popBack: ()
 @Composable
 fun PersonDetailsTopAppBar(personName: String, showBackButton: Boolean, popBack: () -> Unit) {
     CenterAlignedTopAppBar(
-        title = { Text(personName) },
+        title = { Text(personName, modifier = Modifier.testTag(CommonTestTags.PERSON_DETAIL_NAME)) },
         navigationIcon = {
             if (showBackButton) {
-                IconButton(onClick = { popBack() }) {
+                IconButton(
+                    onClick = { popBack() },
+                    modifier = Modifier.testTag(CommonTestTags.PERSON_DETAIL_BACK_BUTTON)
+                ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                 }
             }
@@ -93,7 +98,9 @@ fun PersonDetailsContent(person: Assignment, innerPadding: PaddingValues) {
                     imageVector = Icons.Default.LocationOn,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier
+                        .size(24.dp)
+                        .testTag(CommonTestTags.PERSON_DETAIL_CRAFT_ICON)
                 )
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
@@ -105,19 +112,21 @@ fun PersonDetailsContent(person: Assignment, innerPadding: PaddingValues) {
                     Text(
                         text = person.craft,
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.testTag(CommonTestTags.PERSON_DETAIL_CRAFT)
                     )
                 }
             }
         }
-        
+
         Spacer(modifier = Modifier.size(16.dp))
 
         if (person.nationality.isNotBlank()) {
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 16.dp)
+                    .testTag(CommonTestTags.PERSON_DETAIL_NATIONALITY_SECTION),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Row(
@@ -130,7 +139,9 @@ fun PersonDetailsContent(person: Assignment, innerPadding: PaddingValues) {
                         imageVector = Icons.Default.Person,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier
+                            .size(24.dp)
+                            .testTag(CommonTestTags.PERSON_DETAIL_NATIONALITY_ICON)
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     Column {
@@ -163,7 +174,7 @@ fun PersonImage(imageUrl: String?, name: String) {
             .background(color = MaterialTheme.colorScheme.primaryContainer),
         contentAlignment = Alignment.Center
     ) {
-        if (imageUrl != null) {
+        if (!imageUrl.isNullOrBlank()) {
             AsyncImage(
                 model = imageUrl,
                 contentDescription = name,
@@ -176,7 +187,9 @@ fun PersonImage(imageUrl: String?, name: String) {
             Icon(
                 imageVector = Icons.Default.Person,
                 contentDescription = null,
-                modifier = Modifier.size(120.dp),
+                modifier = Modifier
+                    .size(120.dp)
+                    .testTag(CommonTestTags.PERSON_DETAIL_IMAGE_PLACEHOLDER),
                 tint = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
@@ -199,17 +212,19 @@ fun PersonBio(bio: String?) {
                 modifier = Modifier.padding(bottom = 8.dp)
             )
             
-            if (bio != null) {
+            if (!bio.isNullOrBlank()) {
                 Text(
                     text = bio,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.testTag(CommonTestTags.PERSON_DETAIL_BIO_TEXT)
                 )
             } else {
                 Text(
                     text = "No biography available",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag(CommonTestTags.PERSON_DETAIL_BIO_EMPTY)
                 )
             }
         }

@@ -8,10 +8,12 @@ struct ContentView: View {
             PeopleListScreen()
                 .tabItem {
                     Label("People", systemImage: "person")
+                        .accessibilityIdentifier(CommonTestTags.shared.NAV_TAB_PEOPLE)
                 }
             ISSPositionScreen()
                 .tabItem {
                     Label("ISS Position", systemImage: "location")
+                        .accessibilityIdentifier(CommonTestTags.shared.NAV_TAB_ISS_POSITION)
                 }
         }
     }
@@ -39,6 +41,8 @@ struct PeopleListScreen: View {
                                 .font(.headline)
                                 .foregroundColor(.secondary)
                         }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier(CommonTestTags.shared.PERSON_LIST_LOADING)
                     case .error(let error):
                         VStack(spacing: 16) {
                             Image(systemName: "exclamationmark.triangle")
@@ -48,7 +52,8 @@ struct PeopleListScreen: View {
                                 .font(.headline)
                                 .foregroundColor(.primary)
                                 .multilineTextAlignment(.center)
-                            
+                                .accessibilityIdentifier(CommonTestTags.shared.PERSON_LIST_ERROR_MESSAGE)
+
                             Button(action: {
                                 // Refresh action
                                 viewModel = PersonListViewModel()
@@ -59,12 +64,13 @@ struct PeopleListScreen: View {
                                     .foregroundColor(.white)
                                     .cornerRadius(8)
                             }
+                            .accessibilityIdentifier(CommonTestTags.shared.PERSON_LIST_ERROR_RETRY_BUTTON)
                         }
                         .padding()
                     case .success(let success):
                         ScrollView {
                             LazyVStack(spacing: 12) {
-                                ForEach(success.result, id: \.name) { person in
+                                ForEach(Array(success.result.enumerated()), id: \.offset) { _, person in
                                     NavigationLink(value: person) {
                                         PersonView(person: person)
                                             .padding(.horizontal)
@@ -80,6 +86,7 @@ struct PeopleListScreen: View {
                             }
                             .padding(.vertical)
                         }
+                        .accessibilityIdentifier(CommonTestTags.shared.PERSON_LIST_CONTAINER)
                     }
                 }
             }
@@ -96,6 +103,7 @@ struct PeopleListScreen: View {
                     }) {
                         Image(systemName: "arrow.clockwise")
                     }
+                    .accessibilityIdentifier(CommonTestTags.shared.PERSON_LIST_REFRESH_BUTTON)
                 }
             }
         }
@@ -120,32 +128,38 @@ struct PersonView: View {
                         ProgressView()
                             .progressViewStyle(CircularProgressViewStyle(tint: .gray))
                     )
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier(CommonTestTags.shared.PERSON_LIST_ROW_IMAGE_PLACEHOLDER)
             }
             .frame(width: 70, height: 70)
             .shadow(color: .gray.opacity(0.3), radius: 3, x: 0, y: 1)
-            
+
             // Person information with improved typography and layout
             VStack(alignment: .leading, spacing: 6) {
                 Text(person.name)
                     .font(.headline)
                     .foregroundColor(.primary)
-                
+                    .accessibilityIdentifier(CommonTestTags.shared.PERSON_LIST_ROW_NAME)
+
                 Text(person.craft)
                     .font(.subheadline)
                     .foregroundColor(.secondary)
-                
+                    .accessibilityIdentifier(CommonTestTags.shared.PERSON_LIST_ROW_CRAFT)
+
                 if !person.nationality.isEmpty {
                     Text(person.nationality)
                         .font(.caption)
                         .foregroundColor(.secondary)
+                        .accessibilityIdentifier(CommonTestTags.shared.PERSON_LIST_ROW_NATIONALITY)
                 }
-                
+
                 // Add a subtle bio preview if available
                 if let bio = person.personBio, !bio.isEmpty {
                     Text(bio.prefix(50) + (bio.count > 50 ? "..." : ""))
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .lineLimit(1)
+                        .accessibilityIdentifier(CommonTestTags.shared.PERSON_LIST_ROW_BIO_PREVIEW)
                 }
             }
             
@@ -177,10 +191,12 @@ struct PersonDetailsScreen: View {
                         .fontWeight(.bold)
                         .foregroundColor(.primary)
                         .multilineTextAlignment(.center)
-                    
+                        .accessibilityIdentifier(CommonTestTags.shared.PERSON_DETAIL_NAME)
+
                     Text("Currently on \(person.craft)")
                         .font(.headline)
                         .foregroundColor(.secondary)
+                        .accessibilityIdentifier(CommonTestTags.shared.PERSON_DETAIL_CRAFT)
                     .padding(.bottom, 16)
                 }
                 .padding(.top, 24)
@@ -207,6 +223,8 @@ struct PersonDetailsScreen: View {
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier(CommonTestTags.shared.PERSON_DETAIL_IMAGE_PLACEHOLDER)
                         } else {
                             VStack {
                                 ProgressView()
@@ -216,6 +234,8 @@ struct PersonDetailsScreen: View {
                                     .foregroundColor(.secondary)
                                     .padding(.top, 8)
                             }
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier(CommonTestTags.shared.PERSON_DETAIL_IMAGE_LOADING)
                         }
                     }
                     .frame(height: 300)
@@ -243,8 +263,10 @@ struct PersonDetailsScreen: View {
                     )
                     .padding(.horizontal)
                     .padding(.bottom, 24)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier(CommonTestTags.shared.PERSON_DETAIL_NATIONALITY_SECTION)
                 }
-                
+
                 // Bio section with card styling
                 if let bio = person.personBio, !bio.isEmpty {
                     VStack(alignment: .leading, spacing: 16) {
@@ -258,6 +280,7 @@ struct PersonDetailsScreen: View {
                             .foregroundColor(.primary)
                             .fixedSize(horizontal: false, vertical: true)
                             .lineSpacing(6)
+                            .accessibilityIdentifier(CommonTestTags.shared.PERSON_DETAIL_BIO_TEXT)
                     }
                     .padding(24)
                     .background(
@@ -282,6 +305,8 @@ struct PersonDetailsScreen: View {
                             .fill(Color.gray.opacity(0.1))
                     )
                     .padding(.horizontal)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier(CommonTestTags.shared.PERSON_DETAIL_BIO_EMPTY)
                 }
                 
                 // Additional information section
@@ -298,18 +323,20 @@ struct PersonDetailsScreen: View {
                             Text(person.craft)
                                 .font(.body)
                                 .foregroundColor(.secondary)
+                                .accessibilityIdentifier(CommonTestTags.shared.PERSON_DETAIL_ADDITIONAL_INFO_SPACECRAFT)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        
+
                         Divider()
                             .frame(height: 40)
-                        
+
                         VStack(alignment: .leading, spacing: 8) {
                             Label("Mission", systemImage: "star.circle.fill")
                                 .font(.headline)
                             Text("Active")
                                 .font(.body)
                                 .foregroundColor(.green)
+                                .accessibilityIdentifier(CommonTestTags.shared.PERSON_DETAIL_ADDITIONAL_INFO_MISSION)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -332,6 +359,7 @@ struct PersonDetailsScreen: View {
                 ShareLink(item: shareText) {
                     Image(systemName: "square.and.arrow.up")
                 }
+                .accessibilityIdentifier(CommonTestTags.shared.PERSON_DETAIL_SHARE_BUTTON)
             }
         }
     }

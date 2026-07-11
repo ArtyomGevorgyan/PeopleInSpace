@@ -19,7 +19,7 @@ android {
 
         versionCode = 1
         versionName = "1.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "com.kaspersky.kaspresso.runner.KaspressoRunner"
     }
 
     buildFeatures {
@@ -50,6 +50,9 @@ android {
                 }
             }
         }
+        // Required so kaspresso-allure-support's TestStorageResultsWriter has a Test Storage content
+        // provider to write allure-results output files to (see androidTestUtil below).
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
 }
 
@@ -104,7 +107,36 @@ dependencies {
     androidTestImplementation(libs.androidx.truth)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
+    // Kaspresso UI test stack (not previously present -- added by qa-automation-writer)
+    androidTestImplementation(libs.kaspresso)
+    // Allure step/screenshot/logcat capture support, used via Kaspresso.Builder.withForcedAllureSupport()
+    // in tests/BaseTest.kt (not previously present -- added by qa-automation-writer).
+    androidTestImplementation(libs.kaspresso.allure.support)
+    androidTestImplementation(libs.kakao.compose)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.androidx.test.espresso.core)
+    androidTestImplementation(libs.androidx.test.uiautomator)
+    androidTestImplementation(libs.koin.test)
+    androidTestImplementation(libs.koin.test.junit4)
+    // Installs the Test Storage APK the Orchestrator (testOptions.execution above) runs under, so
+    // kaspresso-allure-support's TestStorageResultsWriter has a content provider to write to.
+    androidTestUtil(libs.androidx.test.orchestrator)
+
 
     implementation(projects.common)
+}
+
+// Kaspresso 1.5.5's POM declares a `strictly 1.0.0` constraint on androidx.drawerlayout:drawerlayout,
+// which wins resolution over the 1.1.1 that com.google.android.material:material actually needs --
+// drawerlayout 1.0.0 predates the `drawerLayoutStyle` attribute Material's styles reference, so
+// resource linking for the androidTest APK fails with "style attribute 'attr/drawerLayoutStyle' not
+// found". Force a newer drawerlayout for the androidTest configurations only; project-level `force`
+// takes precedence over a transitive `strictly` constraint.
+configurations.matching { it.name.contains("AndroidTest") }.configureEach {
+    resolutionStrategy {
+        force("androidx.drawerlayout:drawerlayout:1.2.0")
+    }
 }
 

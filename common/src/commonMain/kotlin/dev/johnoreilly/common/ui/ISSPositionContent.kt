@@ -20,9 +20,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.johnoreilly.common.testtags.CommonTestTags
 import dev.johnoreilly.common.viewmodel.ISSPositionViewModel
 
 @Composable
@@ -55,15 +57,17 @@ fun ISSPositionContent(viewModel: ISSPositionViewModel) {
                     CoordinateDisplay(
                         label = "Latitude",
                         value = position.latitude.toString(),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        valueModifier = Modifier.testTag(CommonTestTags.ISS_LATITUDE_VALUE)
                     )
-                    
+
                     Spacer(Modifier.width(16.dp))
-                    
+
                     CoordinateDisplay(
                         label = "Longitude",
                         value = position.longitude.toString(),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        valueModifier = Modifier.testTag(CommonTestTags.ISS_LONGITUDE_VALUE)
                     )
                 }
             }
@@ -84,7 +88,12 @@ fun ISSPositionContent(viewModel: ISSPositionViewModel) {
 }
 
 @Composable
-fun CoordinateDisplay(label: String, value: String, modifier: Modifier = Modifier) {
+fun CoordinateDisplay(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    valueModifier: Modifier = Modifier,
+) {
     Box(
         modifier = modifier
             .background(
@@ -100,14 +109,15 @@ fun CoordinateDisplay(label: String, value: String, modifier: Modifier = Modifie
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
-            
+
             Spacer(Modifier.height(4.dp))
-            
+
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = valueModifier
             )
         }
     }
