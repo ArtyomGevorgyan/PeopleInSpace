@@ -38,10 +38,25 @@ jobs:
           distribution: 'zulu'
           java-version: 17
 
-      - name: Android Instrumentation Tests
+      - name: Android Instrumentation Tests (Kaspresso + Allure)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 26
           arch: x86
           disable-animations: true
-          script: ./gradlew app:connectedAndroidTest
+          script: ./gradlew app:connectedDebugAndroidTest
+
+      - name: Generate Android Allure report
+        if: always()
+        run: |
+          npm install -g allure-commandline --silent
+          RESULTS_DIR=$(find app/build/outputs/connected_android_test_additional_output -type d -name allure-results | head -n1)
+          allure generate "$RESULTS_DIR" --clean -o allure-report-android
+
+      - name: Upload Android Allure report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-allure-report
+          path: allure-report-android
+          retention-days: 7

@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import dev.johnoreilly.common.remote.Assignment
+import dev.johnoreilly.common.testtags.CommonTestTags
 import dev.johnoreilly.common.viewmodel.PersonListUiState
 import dev.johnoreilly.common.viewmodel.PersonListViewModel
 import dev.johnoreilly.peopleinspace.R
@@ -124,7 +125,8 @@ fun PersonListScreen(
                         Text(
                             text = "Error loading astronauts",
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.error
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.testTag(CommonTestTags.PERSON_LIST_ERROR_MESSAGE)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
@@ -144,7 +146,9 @@ fun PersonListScreen(
                 ) {
                     CircularProgressIndicator(
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(48.dp)
+                        modifier = Modifier
+                            .size(48.dp)
+                            .testTag(CommonTestTags.PERSON_LIST_LOADING)
                     )
                 }
             }
@@ -171,7 +175,8 @@ fun PersonListScreen(
                                 Text(
                                     text = "No astronauts found",
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.testTag(CommonTestTags.PERSON_LIST_EMPTY)
                                 )
                             }
                         }
@@ -191,7 +196,13 @@ fun PersonListScreen(
                         }
                     }
 
-                    PullRefreshIndicator(refreshing, refreshState, Modifier.align(Alignment.TopCenter))
+                    PullRefreshIndicator(
+                        refreshing,
+                        refreshState,
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .testTag(CommonTestTags.PERSON_LIST_REFRESH_INDICATOR)
+                    )
                 }
             }
         }
@@ -234,7 +245,9 @@ fun PersonView(index: Int, person: Assignment, personSelected: (person: Assignme
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = null,
-                        modifier = Modifier.size(36.dp),
+                        modifier = Modifier
+                            .size(36.dp)
+                            .testTag(CommonTestTags.personAvatarPlaceholder(index)),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
@@ -254,14 +267,16 @@ fun PersonView(index: Int, person: Assignment, personSelected: (person: Assignme
                 Text(
                     text = person.craft,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag(CommonTestTags.personCraft(index))
                 )
                 if (person.nationality.isNotBlank()) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = person.nationality,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag(CommonTestTags.personNationality(index))
                     )
                 }
             }

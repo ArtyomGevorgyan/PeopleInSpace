@@ -48,6 +48,15 @@ skie = "0.10.12"
 
 mcp = "0.8.1"
 
+kaspresso = "1.6.1"
+kakaoCompose = "1.0.0"
+androidxTestRunner = "1.7.0"
+androidxTestRules = "1.7.0"
+androidxTestJunit = "1.3.0"
+androidxTestOrchestrator = "1.5.1"
+espresso = "3.7.0"
+uiautomator = "2.4.0"
+
 minSdk = "24"
 compileSdk = "36"
 targetSdk = "36"
@@ -162,6 +171,21 @@ androidx-compose-ui-test-junit = { group = "androidx.compose.ui", name = "ui-tes
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 
 mcp-kotlin = { group = "io.modelcontextprotocol", name = "kotlin-sdk", version.ref = "mcp" }
+
+# Android instrumentation / Kaspresso UI test stack (androidTest only -- see app/src/androidTest)
+kaspresso = { module = "com.kaspersky.android-components:kaspresso", version.ref = "kaspresso" }
+# Adds Kaspresso.Builder.withForcedAllureSupport() -- automatic per-step/screenshot/logcat capture for
+# Allure Report, wired up in tests/BaseTest.kt (not previously present -- added by qa-automation-writer).
+kaspresso-allure-support = { module = "com.kaspersky.android-components:kaspresso-allure-support", version.ref = "kaspresso" }
+kakao-compose = { module = "io.github.kakaocup:compose", version.ref = "kakaoCompose" }
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
+androidx-test-rules = { module = "androidx.test:rules", version.ref = "androidxTestRules" }
+androidx-test-junit = { module = "androidx.test.ext:junit", version.ref = "androidxTestJunit" }
+# Provides the Test Storage content provider that kaspresso-allure-support's TestStorageResultsWriter
+# needs to write allure-results output files -- installed via androidTestUtil, run via testOptions.execution.
+androidx-test-orchestrator = { module = "androidx.test:orchestrator", version.ref = "androidxTestOrchestrator" }
+androidx-test-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "espresso" }
+androidx-test-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
 
 androidx-remote-core = { module = "androidx.compose.remote:remote-core", version.ref = "remoteCompose" }
 androidx-remote-creation = { module = "androidx.compose.remote:remote-creation", version.ref = "remoteCompose" }
